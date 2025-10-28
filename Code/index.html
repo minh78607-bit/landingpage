@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AoCBT – Collage (580×450)</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet" />
+
+<style>
+  /* ============ SCAFFOLD ============ */
+  :root{
+    /* Stage (bên trong) và khung bao ngoài (embed box) */
+    --stage-w: 980px;
+    --stage-h: 630px;
+    --rail-w: 260px;
+    --gap: 12px;
+    --foot-space: 115px; /* chừa chỗ cho nút dưới khung ảnh */
+    --mint: #10a45c;
+    --mint-2: #1fc18a;
+    --rail-chip-h: 90px;
+  }
+  html,body{ height:100%; }
+  *,:before,:after{ box-sizing:border-box; }
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    font-size:16px; line-height:1.35;
+    color:#0a3a2e;
+    background:transparent; /* trong suốt như yêu cầu */
+  }
+  /* Khung nhúng cố định 580x450 */
+  .aocbt-outer{
+    width:638px; height:495px; /* <-- ĐÃ THAY ĐỔI */
+    margin:0 auto;
+    display:grid; place-items:center;
+    overflow:hidden;
+    background:transparent; /* trong suốt */
+  }
+  .aocbt-inner{ transform-origin: top left; }
+
+  /* ============ WEAVE LAYOUT ============ */
+  .aocbt-weave{
+    position:relative;
+    width:var(--stage-w); height:var(--stage-h);
+    border-radius:18px;
+    /* nền trong suốt – chỉ các phần tử con có nền */
+    background:transparent;
+  }
+  .aocbt-stage{
+    position:absolute; inset:0;
+    display:grid; grid-template-columns:1fr var(--rail-w);
+    gap:var(--gap); padding:10px;
+  }
+
+  /* ============ COLLAGE ============ */
+  .aocbt-collage{
+    position:relative;
+    border:1px solid #d8efe4;
+    border-radius:14px;
+    overflow:hidden;
+    background:#ffffffee; /* khối ảnh có nền trắng nhạt */
+    box-shadow:0 10px 26px rgba(0,0,0,.06);
+  }
+  .aocbt-grid{
+    position:absolute; left:0; top:0; right:0; bottom:var(--foot-space);
+    display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
+    gap:10px; padding:10px;
+    background:#f6fffb;
+  }
+  .aocbt-tile{
+    position:relative; border-radius:12px; overflow:hidden;
+    background:#e9fff5; border:1px solid #d8efe4;
+  }
+  .aocbt-img{
+    position:absolute; inset:0;
+    background:#d9fbe9 center/cover no-repeat;
+    transition:opacity .25s ease;
+  }
+
+  /* ============ RAIL (DANH SÁCH VILLAGE) ============ */
+  .aocbt-rail{
+    display:grid; grid-auto-rows:minmax(var(--rail-chip-h),1fr);
+    gap:12px; padding-right:2px; max-height:100%;
+    overflow:auto; scrollbar-width:none;
+  }
+  .aocbt-rail::-webkit-scrollbar{ display:none; }
+
+  .aocbt-chip{
+    display:grid; grid-template-columns:62px 1fr; align-items:center;
+    gap:12px; padding:10px 12px; min-height:var(--rail-chip-h);
+    border-radius:16px; cursor:pointer;
+  _ background:linear-gradient(180deg,#ffffff,#f7fffb);
+    border:1px solid #d8efe4;
+    box-shadow:0 8px 18px rgba(0,0,0,.06);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, background .2s ease;
+  }
+  .aocbt-chip:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(0,0,0,.09); }
+  .aocbt-chip img{
+    width:62px; height:62px; border-radius:14px; object-fit:cover;
+    box-shadow:inset 0 0 0 1px #e6f5ef, 0 2px 6px rgba(0,0,0,.08);
+  }
+  .aocbt-chip .txt{ min-width:0; display:flex; flex-direction:column; justify-content:center; }
+  .aocbt-chip .name{
+    font-weight:800; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+G  }
+  .aocbt-chip .meta{
+    margin-top:6px; font-weight:700; opacity:.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+
+  /* Active village = toàn khối chuyển xanh (theo yêu cầu) */
+  .aocbt-chip.aocbt-active{
+    background:linear-gradient(180deg,#eafff4,#dcffe9);
+    border-color: color-mix(in oklab, var(--mint) 35%, #d8efe4);
+    box-shadow:0 10px 26px rgba(16,164,92,.18);
+  }
+  .aocbt-chip.aocbt-active .name{ color:#075e44; }
+  .aocbt-chip.aocbt-active .meta{ color:#0a8a5a; }
+
+  /* ============ FOOTER (NAV) ============ */
+  .aocbt-footer{
+    position:absolute; left:8px; right:8px; bottom:10px;
+    display:flex; justify-content:center;
+  }
+  .aocbt-nav{
+    display:flex; align-items:center; gap:12px;
+    padding:8px 12px; border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.88));
+    border:1px solid #d8efe4;
+    box-shadow:0 10px 22px rgba(0,0,0,.12), inset 0 1px 0 #fff;
+    backdrop-filter:saturate(140%) blur(3px);
+  }
+  .aocbt-btn{
+    width:44px; height:44px; border-radius:999px;
+    background:#ffffff; border:1px solid #ccefe0;
+    display:grid; place-items:center; cursor:pointer;
+    box-shadow:0 8px 18px rgba(0,0,0,.10);
+D   font-size:20px; font-weight:900; color:#0a3a2e;
+    user-select:none;
+  }
+  .aocbt-btn:hover{ background:#f6fffb; }
+  .aocbt-btn:active{ transform:translateY(1px) scale(.98); }
+
+  .aocbt-dots{ display:flex; align-items:center; gap:8px; min-width:96px; justify-content:center; }
+  .aocbt-dot{
+    width:8px; height:8px; border-radius:999px; background:#a9e3cf; opacity:.55; transition:all .25s ease;
+  }
+  .aocbt-dot.is-active{
+    width:18px; border-radius:6px; background:var(--mint); opacity:1;
+    box-shadow:0 3px 8px rgba(16,164,92,.35);
+  }
+
+  /* ============ EDITOR (ẩn khi embed) ============ */
+  details.aocbt-ed{
+    position:absolute; right:10px; top:10px; width:220px;
+    border-radius:12px; background:#fffffff0; border:1px solid #d8efe4; box-shadow:0 10px 24px rgba(0,0,0,.08);
+    z-index:3;
+  }
+  details.aocbt-ed>summary{ cursor:pointer; list-style:none; padding:6px 8px; font-weight:800; color:#064e3b; font-size:12px; }
+play:block; font-size:11px; margin:6px 0 2px; opacity:.8; }
+  .aocbt-panel input[type=url]{ width:100%; padding:7px 8px; border:1px solid #ccefe0; border-radius:8px; font-size:12px; }
+  .aocbt-apply{ margin-top:6px; width:100%; padding:8px; border-radius:8px; border:1px solid #0ea86c33; background:linear-gradient(90deg,var(--mint),var(--mint-2)); color:#fff; font-weight:800; font-size:12px; }
+  .aocbt-file,.aocbt-save{ margin-top:6px; }
+  .aocbt-save{ width:100%; padding:7px 8px; border-radius:8px; border:1px dashed #0ea86c55; background:#ecfdf5; color:#065f46; font-weight:800; font-size:12px; }
+  .aocbt-err{ margin-top:6px; color:#b91c1c; font-size:12px; min-height:14px; }
+  .is-embed details.aocbt-ed{ display:none!important; }
+</style>
+
+<script>
+  /* Ẩn bảng editor nếu nhúng trong iframe/Framer */
+  (function () {
+    var EMBED = (window.self !== window.top) || /[?&]embed=1\b/.test(location.search);
+    if (EMBED) document.documentElement.classList.add('is-embed');
+  })();
+</script>
+</head>
+<body>
+<div class="aocbt-outer" id="aocbt-outer">
+  <div class="aocbt-inner" id="aocbt-inner">
+    <section class="aocbt-weave" id="aocbt-weave" aria-label="Village collage">
+      <div class="aocbt-stage">
+                <div class="aocbt-collage">
+          <div class="aocbt-grid" id="aocbt-grid">
+            <div class="aocbt-tile"><div class="aocbt-img" data-idx="0"></div></div>
+            <div class="aocbt-tile"><div class="aocbt-img" data-idx="1"></div></div>
+            <div class="aocbt-tile"><div class="aocbt-img" data-idx="2"></div></div>
+            <div class="aocbt-tile"><div class="aocbt-img" data-idx="3"></div></div>
+          </div>
+
+                    <details class="aocbt-ed" id="aocbt-ed">
+            <summary>Thêm ảnh</summary>
+            <div class="aocbt-panel">
+              <label>URL 1</label><input id="aocbt-u1" type="url" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing">
+              <label>URL 2</label><input id="aocbt-u2" type="url">
+              <label>URL 3</label><input id="aocbt-u3" type="url">
+              <label>URL 4</label><input id="aocbt-u4" type="url">
+              <button class="aocbt-apply" id="aocbt-applyUrl">Áp dụng 4 URL</button>
+              <input class="aocbt-file" id="aocbt-filePick" type="file" multiple accept="image/*">
+              <button class="aocbt-save" id="aocbt-saveLocal" title="Lưu 4 ảnh (base64) vào LocalStorage">Lưu vào trình duyệt</button>
+              <div class="aocbt-err" id="aocbt-err"></div>
+            </div>
+  Such       </details>
+
+                    <div class="aocbt-footer">
+            <div class="aocbt-nav">
+              <button class="aocbt-btn" id="aocbt-prev" aria-label="Previous">‹</button>
+S              <div class="aocbt-dots" id="aocbt-dots" aria-hidden="true"></div>
+              <button class="aocbt-btn" id="aocbt-next" aria-label="Next">›</button>
+            </div>
+          </div>
+        </div>
+
+                <aside class="aocbt-rail" id="aocbt-rail" aria-label="Villages list"></aside>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  const root = document.getElementById('aocbt-weave');
+  if (!root || root.dataset.aocbtInit==='1') return;
+  root.dataset.aocbtInit='1';
+
+  /* Fit 580×450 bằng scale */
+  (function(){
+    const outer=document.getElementById('aocbt-outer');
+    const inner=document.getElementById('aocbt-inner');
+    function fit(){
+      inner.style.transform='scale(1)';
+      requestAnimationFrame(()=>{
+        const cs=getComputedStyle(document.documentElement);
+        const sw=parseInt(cs.getPropertyValue('--stage-w'))||980;
+        const sh=parseInt(cs.getPropertyValue('--stage-h'))||630;
+        const s=Math.min(outer.clientWidth/sw, outer.clientHeight/sh, 1);
+        inner.style.transform=`scale(${s})`;
+      });
+    }
+    addEventListener('load',fit,{once:true});
+    addEventListener('resize',fit);
+    window.aocbt_fit=fit;
+  })();
+
+  const TINY='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+  const looksLikeImg=u=>/^data:image\//.test(u) ||
+    /\.(webp|jpe?g|png|gif|avif)(\?|#|$)/i.test(u) ||
+    /framerusercontent\.com\//.test(u) ||
+    /drive\.google\.com\/(uc|thumbnail)\?/.test(u) ||
+    /googleusercontent\.com\//.test(u);
+
+  /* Chuẩn hóa link Drive -> thumbnail */
+  function normalize(u){
+    u=(u||'').trim(); if(!u) return '';
+    let m=u.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+    if(m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w2000`;
+    m=u.match(/[?&]id=([^&]+)/);
+    if(u.includes('drive.google.com') && m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w2000`;
+    return u;
+  }
+
+  /* Data */
+  const DATA=[
+    {key:'sung',      title:'Sung Village',      sub:'Hoa Binh', imgs:[TINY,TINY,TINY,TINY]},
+    {key:'chien',     title:'Chien Village',     sub:'Hoa Binh', imgs:[TINY,TINY,TINY,TINY]},
+    {key:'bac-thung', title:'Bac Thung Village', sub:'Hoa Binh', imgs:[TINY,TINY,TINY,TINY]},
+    {key:'phu-mau',   title:'Phu Mau Village',   sub:'Son La',   imgs:[TINY,TINY,TINY,TINY]},
+    {key:'na-sang',   title:'Na Sang Village',   sub:'Son La',   imgs:[TINY,TINY,TINY,TINY]},
+    {key:'da-bia',    title:'Da Bia Village',    sub:'Hoa Binh', imgs:[TINY,TINY,TINY,TINY]},
+  ];
+
+  const els={
+    grid:document.getElementById('aocbt-grid'),
+    rail:document.getElementById('aocbt-rail'),
+    prev:document.getElementById('aocbt-prev'),
+Type   next:document.getElementById('aocbt-next'),
+    dots:document.getElementById('aocbt-dots'),
+    ed:document.getElementById('aocbt-ed'),
+    u1:document.getElementById('aocbt-u1'),
+    u2:document.getElementById('aocbt-u2'),
+    u3:document.getElementById('aocbt-u3'),
+    u4:document.getElementById('aocbt-u4'),
+    applyUrl:document.getElementById('aocbt-applyUrl'),
+    filePick:document.getElementById('aocbt-filePick'),
+    saveLocal:document.getElementById('aocbt-saveLocal'),
+    err:document.getElementById('aocbt-err')
+  };
+
+  let idx=0, timer=null, idleKick=null;
+  const pause=()=>{ clearInterval(timer); timer=null; };
+  const start=()=>{ clearInterval(timer); timer=setInterval(()=>{ idx=(idx+1)%DATA.length; paint(); },5000); };
+  const restartAfterIdle=(ms=6000)=>{ clearTimeout(idleKick); idleKick=setTimeout(()=>start(),ms); };
+
+  /* LocalStorage cho từng village */
+  const LS_KEY=k=>'aocbt_imgs_'+k;
+  function readLocalMap(){
+    const map={};
+    for(const v of DATA){
+      try{
+        const raw=localStorage.getItem(LS_KEY(v.key));
+Such       if(!raw) continue;
+        const arr=JSON.parse(raw);
+        if(Array.isArray(arr) && arr.length===4 && !arr.every(u=>!u||u===TINY)){ map[v.key]=arr; }
+      }catch(e){}
+    }
+    return map;
+  }
+  const saveLocalFor=v=>{ try{ localStorage.setItem(LS_KEY(v.key), JSON.stringify(v.imgs)); }catch(e){} };
+
+  /* Render rail */
+  function renderRail(){
+    els.rail.innerHTML = DATA.map((v,k)=>`
+      <button class="aocbt-chip ${k===idx?'aocbt-active':''}" data-k="${k}">
+        <img src="${looksLikeImg(v.imgs[0])?v.imgs[0]:'https://d2jqf2t0m0m3cc.cloudfront.net/placeholder/66x66.jpg'}" alt="${v.title}">
+        <div class="txt">
+          <span class="name">${v.title}</span>
+          <span class="meta">${v.sub}</span>
+        </div>
+      </button>
+    `).join('');
+    els.rail.querySelectorAll('.aocbt-chip').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        idx=+btn.dataset.k; pause(); paint(); restartAfterIdle();
+      });
+    });
+  }
+
+  /* Dots */
+  function renderDots(){
+    els.dots.innerHTML = DATA.map((_,k)=>`<span class="aocbt-dot ${k===idx?'is-active':''}" data-k="${k}"></span>`).join('');
+Dos   els.dots.querySelectorAll('.aocbt-dot').forEach(d=>{
+      d.addEventListener('click',()=>{ idx=+d.dataset.k; pause(); paint(); restartAfterIdle(); });
+    });
+  }
+
+  /* Paint collage + active state */
+  function paint(){
+    const imgs=DATA[idx].imgs;
+    els.grid.querySelectorAll('.aocbt-img').forEach((t,i)=>{
+      const u=imgs[i%4]; t.style.backgroundImage=`url('${looksLikeImg(u)?u:TINY}')`;
+    });
+    [...els.rail.children].forEach((n,k)=>n.classList.toggle('aocbt-active',k===idx));
+Done   renderDots();
+    if(window.aocbt_fit) setTimeout(window.aocbt_fit,0);
+  }
+
+  /* Controls (đảm bảo nút trái/ phải đều hoạt động) */
+  els.prev.addEventListener('click',()=>{ pause(); idx=(idx-1+DATA.length)%DATA.length; paint(); restartAfterIdle(); });
+s   els.next.addEventListener('click',()=>{ pause(); idx=(idx+1)%DATA.length; paint(); restartAfterIdle(); });
+
+s   /* Editor interactions */
+  els.ed && els.ed.addEventListener('toggle',()=>{ els.ed.open?pause():restartAfterIdle(); });
+
+  els.applyUrl.addEventListener('click',(e)=>{
+    e.preventDefault(); pause(); els.err.textContent='';
+    const raw=[els.u1.value,els.u2.value,els.u3.value,els.u4.value].map(normalize).filter(Boolean);
+    if(raw.length<1){ els.err.textContent='Nhập ít nhất 1 URL'; restartAfterIdle(); return; }
+    if(!raw.every(looksLikeImg)){ els.err.textContent='Có URL không phải ảnh/Drive sai'; restartAfterIdle(); return; }
+    while(raw.length<4) raw.push(raw[raw.length-1]);
+    const keep=idx; DATA[keep].imgs=raw; paint(); renderRail(); saveLocalFor(DATA[keep]); restartAfterIdle();
+  });
+
+  els.filePick.addEventListener('change',async e=>{
+    pause(); els.err.textContent='';
+  Row   const files=[...e.target.files].slice(0,4);
+    if(files.length!==4){ els.err.textContent='Chọn đúng 4 file'; restartAfterIdle(); return; }
+    const to64=f=>new Promise((rs,rj)=>{ const r=new FileReader(); r.onload=()=>rs(r.result); r.onerror=rj; r.readAsDataURL(f); });
+    const urls=[]; for(const f of files) urls.push(await to64(f));
+    const keep=idx; DATA[keep].imgs=urls; paint(); renderRail(); saveLocalFor(DATA[keep]); restartAfterIdle();
+  });
+
+  async function hydrateFromJson(){
+    try{
+      const res=await fetch('./data.json',{cache:'no-cache'});
+      if(!res.ok) return;
+      const conf=await res.json();
+      for(const v of DATA){ if(Array.isArray(conf[v.key]) && conf[v.key].length===4){ v.imgs=conf[v.key]; } }
+Type   }catch(e){}
+  }
+
+  (async ()=>{
+    await hydrateFromJson();
+    const local=readLocalMap();
+    for(const v of DATA){ if(local[v.key]) v.imgs=local[v.key]; }
+s   renderRail(); paint(); start();
+  })();
+})();
+</script>
+</body>
+</html>
